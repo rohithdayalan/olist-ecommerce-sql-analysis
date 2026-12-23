@@ -1,19 +1,43 @@
-# Olist E-Commerce SQL Analysis
+# Olist E-Commerce SQL Business Analysis
 
-End-to-end SQL business analysis on the public Brazilian E-Commerce dataset (Olist) examining customer retention, delivery SLA impact on reviews, and category freight economics across ~99.4K orders.
+End-to-end SQL business analysis of the Brazilian Olist E-Commerce dataset (~99.4K orders across 6 relational tables) focused on revenue growth, customer retention, delivery SLA impact on reviews, and category freight economics.
 
-**Tools:** SQL (SQLite — CTEs, `LAG()` Window Functions, Joins, Conditional Aggregations), Python (`pandas`, `sqlite3`)
+**Tools & Stack:** SQL (SQLite), CTEs, Window Functions (`LAG()`), Python (`pandas`, `sqlite3`)
+
+---
+
+## Business Problem
+Analyze order, customer, product, and review data to uncover key growth drivers, retention bottlenecks, logistics pain points, and margin-eroding freight costs.
+
+---
 
 ## Key Findings
-- **Repeat Purchase Rate:** Only **3.0%** (2,801 / 93,358 unique customers) placed more than one delivered order—indicating a heavy reliance on one-time acquisition.
-- **Late Delivery Penalty:** **8.0%** of delivered orders (7,661 / 95,824) arrived late, averaging **2.57 stars** vs. **4.29 stars** for on-time orders (**-1.72 star drop**).
-- **Category & Freight Economics:** `health_beauty` led revenue (R$1.23M, 12.7% freight share) while `watches_gifts` had the lowest freight drag (7.8%). Bulky categories like `furniture_decor` (19.1%) and `housewares` (18.8%) suffered the highest shipping cost share.
-- **Growth Trajectory:** Scaled from 750 delivered orders (R$127.5K GMV) in Jan 2017 to 4,478 orders (R$751.1K GMV) in Oct 2017.
 
-## Business Recommendations
-1. **Retention:** Launch post-delivery repeat-purchase incentives targeting first-time buyers in top categories (`health_beauty`, `bed_bath_table`).
-2. **SLA Protection:** Audit late-delivery bottlenecks causing the 1.72-star drop and proactively notify customers before estimated delivery dates slip.
-3. **Freight Optimization:** Test regional fulfillment or bundled shipping tiers for high-freight categories (`furniture_decor`, `housewares`).
+### 1. Monthly GMV Growth (`LAG()` Window Function)
+- Tracked monthly Gross Merchandise Value (GMV) scaling from **R$127.5K in Jan 2017** to **R$751.1K in Oct 2017**.
 
-## Files
-- `olist_ecommerce_sql_analysis.ipynb` — Full SQLite pipeline, queries, and executed outputs.
+### 2. Customer Retention
+- **Repeat Purchase Rate:** **3.0%** (**2,801 / 93,358** unique customers placed more than one order), highlighting a major opportunity for post-purchase retention campaigns.
+
+### 3. Delivery SLA Impact on Customer Reviews (`DATE()` Comparison)
+- Compared `DATE(order_delivered_customer_date)` vs. `DATE(order_estimated_delivery_date)` across **95,824** delivered orders with reviews to avoid same-day timestamp false positives:
+  - **On Time:** **89,443** orders (**93.3%**) | Avg Review Score: **4.29**
+  - **Late:** **6,381** orders (**6.7%**) | Avg Review Score: **2.27**
+  - **Impact:** Late deliveries suffer a **2.02-star drop** in customer review score.
+
+### 4. Category Freight Economics
+- Quantified freight-to-price ratio across the top 10 categories:
+  - **Highest Freight Drag:** Furniture & Decor (**19.1%**)
+  - **Lowest Freight Drag:** Watches & Gifts (**7.8%**)
+
+---
+
+## Recommendations
+- **Retention:** Launch targeted post-purchase nudges and loyalty incentives to lift the 3.0% repeat purchase rate.
+- **Logistics:** Prioritize SLA monitoring and carrier reallocation on lanes driving the 6.7% late-delivery rate to protect customer ratings.
+- **Freight Margin:** Explore regional fulfillment or bundled shipping thresholds for high-freight categories like Furniture & Decor.
+
+---
+
+## Files Included
+- `olist_ecommerce_sql_analysis.ipynb` — Complete executable notebook (SQLite database loading cell at the top, followed by modular CTE and window-function queries)
